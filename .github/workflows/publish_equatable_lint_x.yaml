@@ -35,7 +35,7 @@ jobs:
             | awk '{print $1}')
           echo "version=$DART" >> "$GITHUB_OUTPUT"
 
-      - uses: dart-lang/setup-dart@v1.8.2
+      - uses: dart-lang/setup-dart@v1.9.0
         with:
           sdk: ${{ steps.dart.outputs.version }}
 
