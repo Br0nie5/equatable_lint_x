@@ -7,8 +7,10 @@ import 'package:equatable_lint_x/src/constants/equatable_constants.dart';
 import 'package:equatable_lint_x/src/lints/missing_field_in_equatable_props/missing_field_in_equatable_props.dart';
 import 'package:equatable_lint_x/src/utils/get_all_non_equatable_variables_from_class_declaration.dart';
 import 'package:equatable_lint_x/src/utils/get_equatable_props_array_elements.dart';
+import 'package:equatable_lint_x/src/utils/get_equatable_props_list.dart';
 import 'package:equatable_lint_x/src/utils/get_equatable_props_node.dart';
 import 'package:equatable_lint_x/src/utils/has_equatable_ancestor.dart';
+import 'package:equatable_lint_x/src/utils/remove_const_from_list.dart';
 
 /// Fix resolver for lint [MissingFieldInEquatableProps].
 /// Add the missing field in the equatable props field or getter.
@@ -44,17 +46,9 @@ class AddMissingFieldInEquatablePropsFix extends ResolvedCorrectionProducer {
       return;
     }
 
-    final variablesNamesInEquatableProps = getEquatablePropsArrayElements(
-      equatableClassDeclaration,
-    );
-
     await buildNewEquatablePropsFromMissingVariables(
       builder,
-      node: node,
-      allVariablesNeededInProps: [
-        ...variablesNamesInEquatableProps,
-        node.name.lexeme,
-      ],
+      missingVariablesNamesInProps: [node.name.lexeme],
       equatableClassDeclaration: equatableClassDeclaration,
     );
   }
@@ -116,15 +110,9 @@ class AddAllMissingFieldInEquatablePropsFix extends ResolvedCorrectionProducer {
       return;
     }
 
-    final allVariablesNeededInProps = [
-      ...variablesNamesInEquatableProps,
-      ...missingVariablesNamesInProps,
-    ];
-
     await buildNewEquatablePropsFromMissingVariables(
       builder,
-      node: node,
-      allVariablesNeededInProps: allVariablesNeededInProps,
+      missingVariablesNamesInProps: missingVariablesNamesInProps,
       equatableClassDeclaration: equatableClassDeclaration,
     );
   }
@@ -134,27 +122,31 @@ extension _AddMissingFieldInEquatablePropsFixExtension
     on ResolvedCorrectionProducer {
   Future<void> buildNewEquatablePropsFromMissingVariables(
     ChangeBuilder builder, {
-    required VariableDeclaration node,
-    required List<String> allVariablesNeededInProps,
+    required List<String> missingVariablesNamesInProps,
     required ClassDeclaration equatableClassDeclaration,
   }) async {
-    final allVariablesInPropsString =
-        '[${allVariablesNeededInProps.join(', ')}]';
+    final missingVariablesString = missingVariablesNamesInProps.join(', ');
 
     final equatablePropsNode =
         getEquatablePropsGetterNode(equatableClassDeclaration) ??
         getEquatablePropsFieldNode(equatableClassDeclaration);
 
     if (equatablePropsNode != null) {
+      final propsList = getEquatablePropsList(equatablePropsNode);
+      if (propsList == null) {
+        return;
+      }
+
       await builder.addDartFileEdit(file, (fileBuilder) {
-        fileBuilder.addReplacement(equatablePropsNode.sourceRange, (builder) {
-          builder.write(
-            equatablePropsNode
-                .toString()
-                .replaceAll(RegExp(r'\[[\s\S]*?\]'), allVariablesInPropsString)
-                .replaceAll('@override ', '@override\n  '),
-          );
-        });
+        final lastElement = propsList.elements.lastOrNull;
+
+        removeConstFromList(fileBuilder, propsList);
+        fileBuilder.addSimpleInsertion(
+          lastElement?.end ?? propsList.leftBracket.end,
+          lastElement == null
+              ? missingVariablesString
+              : ', $missingVariablesString',
+        );
       });
     } else {
       final hasEquatableDirectAncestor = getHasDirectEquatableAncestor(
@@ -162,11 +154,9 @@ extension _AddMissingFieldInEquatablePropsFixExtension
       );
 
       final propsValueString = hasEquatableDirectAncestor
-          ? allVariablesInPropsString
-          : allVariablesInPropsString.replaceFirst(
-              '[',
-              '[...super.${EquatableConst.propsFieldName}, ',
-            );
+          ? '[$missingVariablesString]'
+          : '[...super.${EquatableConst.propsFieldName}, '
+                '$missingVariablesString]';
 
       await builder.addDartFileEdit(file, (fileBuilder) {
         fileBuilder.addInsertion(equatableClassDeclaration.end - 1, (builder) {

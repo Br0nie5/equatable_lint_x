@@ -123,6 +123,7 @@ class Employee extends Person {
 
   $nodeToFixStart@override
   List<Object?> get props {
+    // The company is compared too.
     return [company];
   }$nodeToFixEnd
 }
@@ -143,7 +144,10 @@ class Employee extends Person {
   final String company;
 
   @override
-  List<Object?> get props {return [...super.props, company];}
+  List<Object?> get props {
+    // The company is compared too.
+    return [...super.props, company];
+  }
 }
 ''',
     );
@@ -190,6 +194,81 @@ class Employee extends Person {
   @override
   List<Object?> get props => [...super.props];
 }
+''',
+    );
+  }
+
+  Future<void> test_Should_remove_the_const_of_the_list() async {
+    await assertFix(
+      CallSuperPropsWhenOverridingEquatableProps.new,
+      code:
+          '''
+import 'package:equatable/equatable.dart';
+
+class Person extends Equatable {
+  const Person();
+
+  @override
+  List<Object?> get props => [];
+}
+
+class Employee extends Person {
+  const Employee();
+
+  $nodeToFixStart@override
+  List<Object?> get props => const <Object?>[];$nodeToFixEnd
+}
+''',
+      fixedCode: '''
+import 'package:equatable/equatable.dart';
+
+class Person extends Equatable {
+  const Person();
+
+  @override
+  List<Object?> get props => [];
+}
+
+class Employee extends Person {
+  const Employee();
+
+  @override
+  List<Object?> get props => <Object?>[...super.props];
+}
+''',
+    );
+  }
+
+  Future<void> test_Should_change_nothing_if_props_has_no_list() async {
+    await assertNoFix(
+      CallSuperPropsWhenOverridingEquatableProps.new,
+      code:
+          '''
+import 'package:equatable/equatable.dart';
+
+class Person extends Equatable {
+  const Person();
+
+  @override
+  List<Object?> get props => [];
+}
+
+class Employee extends Person {
+  const Employee();
+
+  $nodeToFixStart@override
+  List<Object?> get props => List.empty();$nodeToFixEnd
+}
+''',
+    );
+  }
+
+  Future<void> test_Should_change_nothing_if_not_on_props() async {
+    await assertNoFix(
+      CallSuperPropsWhenOverridingEquatableProps.new,
+      code:
+          '''
+${nodeToFixStart}void main() {}$nodeToFixEnd
 ''',
     );
   }

@@ -103,6 +103,7 @@ class Person extends Equatable {
 
   @override
   List<Object?> get props {
+    // The age is compared too.
     return [name];
   }
 }
@@ -118,7 +119,105 @@ class Person extends Equatable {
   final int age;
 
   @override
-  List<Object?> get props {return [name, age];}
+  List<Object?> get props {
+    // The age is compared too.
+    return [name, age];
+  }
+}
+''',
+    );
+  }
+
+  Future<void> test_Should_keep_the_trailing_comma() async {
+    await assertFix(
+      AddMissingFieldInEquatablePropsFix.new,
+      code:
+          '''
+import 'package:equatable/equatable.dart';
+
+class Person extends Equatable {
+  const Person(this.name, this.age);
+
+  final String name;
+
+  final int ${nodeToFixStart}age$nodeToFixEnd;
+
+  @override
+  List<Object?> get props => [
+    name, // The full name.
+  ];
+}
+''',
+      fixedCode: '''
+import 'package:equatable/equatable.dart';
+
+class Person extends Equatable {
+  const Person(this.name, this.age);
+
+  final String name;
+
+  final int age;
+
+  @override
+  List<Object?> get props => [
+    name, age, // The full name.
+  ];
+}
+''',
+    );
+  }
+
+  Future<void> test_Should_remove_the_const_of_the_list() async {
+    await assertFix(
+      AddMissingFieldInEquatablePropsFix.new,
+      code:
+          '''
+import 'package:equatable/equatable.dart';
+
+class Person extends Equatable {
+  const Person(this.name, this.age);
+
+  final String name;
+
+  final int ${nodeToFixStart}age$nodeToFixEnd;
+
+  @override
+  List<Object?> get props => const <Object?>[];
+}
+''',
+      fixedCode: '''
+import 'package:equatable/equatable.dart';
+
+class Person extends Equatable {
+  const Person(this.name, this.age);
+
+  final String name;
+
+  final int age;
+
+  @override
+  List<Object?> get props => <Object?>[age];
+}
+''',
+    );
+  }
+
+  Future<void> test_Should_change_nothing_if_props_has_no_list() async {
+    await assertNoFix(
+      AddMissingFieldInEquatablePropsFix.new,
+      code:
+          '''
+import 'package:equatable/equatable.dart';
+
+class Person extends Equatable {
+  const Person(this.name, this.age);
+
+  final String name;
+
+  final int ${nodeToFixStart}age$nodeToFixEnd;
+
+  @override
+  List<Object?> get props => List.empty();
 }
 ''',
     );
