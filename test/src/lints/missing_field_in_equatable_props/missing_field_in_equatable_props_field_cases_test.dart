@@ -4,16 +4,13 @@ import 'missing_field_in_equatable_props_analysis_rule.dart';
 
 void main() {
   defineReflectiveSuite(() {
-    defineReflectiveTests(MissingFieldInEquatablePropsTestFieldCases);
-  }, name: 'Missing Field in Equatable field getter cases test group');
+    defineReflectiveTests(PropsFieldCases);
+  }, name: 'MissingFieldInEquatableProps');
 }
 
 @reflectiveTest
-class MissingFieldInEquatablePropsTestFieldCases
-    extends MissingFieldInEquatablePropsAnalysisRuleTest {
-  /// Should show a lint if the class extends Equatable and a field is not in
-  /// equatable props field
-  Future<void> test_case_1() async {
+class PropsFieldCases extends MissingFieldInEquatablePropsAnalysisRuleTest {
+  Future<void> test_Should_show_a_lint_if_a_field_is_missing() async {
     await assertDiagnostics(
       '''
 import 'package:equatable/equatable.dart';
@@ -31,9 +28,7 @@ class EquatableTestClass extends Equatable {
     );
   }
 
-  /// Should show a single lint if the class extends Equatable and multiple
-  /// fields on the same line are not in equatable props field
-  Future<void> test_case_2() async {
+  Future<void> test_Should_show_a_lint_per_field_on_the_same_line() async {
     await assertDiagnostics(
       '''
 import 'package:equatable/equatable.dart';
@@ -54,9 +49,7 @@ class EquatableTestClass extends Equatable {
     );
   }
 
-  /// Should show a single lint if the class extends Equatable and multiple
-  /// fields on multiple lines are not in equatable props field
-  Future<void> test_case_3() async {
+  Future<void> test_Should_show_a_lint_per_field_on_separate_lines() async {
     await assertDiagnostics(
       '''
 import 'package:equatable/equatable.dart';
@@ -79,9 +72,7 @@ class EquatableTestClass extends Equatable {
     );
   }
 
-  /// Should show a lint if the class is with Equatable mixin and a field is not
-  /// in equatable props field
-  Future<void> test_case_4() async {
+  Future<void> test_Should_show_a_lint_if_Equatable_is_a_mixin() async {
     await assertDiagnostics(
       '''
 import 'package:equatable/equatable.dart';

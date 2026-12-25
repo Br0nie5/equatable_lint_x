@@ -1,5 +1,5 @@
 name: equatable_lint_x
-version: 0.5.0
+version: 0.5.1
 description: This is a set of rules to make classes using Equatable more maintainable. We make sure your class use all its fields for comparaison even those of its ancestor if necessary.
 homepage: https://github.com/Br0nie5/equatable_lint_x
 repository: https://github.com/Br0nie5/equatable_lint_x
@@ -20,6 +20,6 @@ dependencies:
   collection: ^1.19.1
 
 dev_dependencies:
-  analyzer_testing: ">=0.3.2 <0.5.0"
-  test: ^1.31.2
-  test_reflective_loader: ">=0.4.0 <0.7.0"
+  analyzer_testing: ^0.4.6
+  test: ^1.34.0
+  test_reflective_loader: ^0.6.0

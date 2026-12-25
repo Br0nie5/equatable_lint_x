@@ -4,16 +4,13 @@ import 'missing_field_in_equatable_props_analysis_rule.dart';
 
 void main() {
   defineReflectiveSuite(() {
-    defineReflectiveTests(MissingFieldInEquatablePropsTestSuperClassCases);
-  }, name: 'Missing Field in Equatable props super class cases test group');
+    defineReflectiveTests(SuperclassCases);
+  }, name: 'MissingFieldInEquatableProps');
 }
 
 @reflectiveTest
-class MissingFieldInEquatablePropsTestSuperClassCases
-    extends MissingFieldInEquatablePropsAnalysisRuleTest {
-  /// Should show a lint if the class has a superclass that extends Equatable
-  /// and a field is not in equatable props getter
-  Future<void> test_case_1() async {
+class SuperclassCases extends MissingFieldInEquatablePropsAnalysisRuleTest {
+  Future<void> test_Should_show_a_lint_if_parent_extends_Equatable() async {
     await assertDiagnostics(
       '''
 import 'package:equatable/equatable.dart';
@@ -38,9 +35,7 @@ class EquatableTestClass extends BaseEquatableTestClass {
     );
   }
 
-  /// Should show a lint if the class has a superclass with Equatable mixin and
-  /// a field is not in equatable props getter
-  Future<void> test_case_2() async {
+  Future<void> test_Should_show_a_lint_if_parent_mixes_in_Equatable() async {
     await assertDiagnostics(
       '''
 import 'package:equatable/equatable.dart';
@@ -62,6 +57,28 @@ class EquatableTestClass extends BaseEquatableClass {
 }
 ''',
       [customLint(278, 5, variableName: 'field')],
+    );
+  }
+
+  Future<void> test_Should_show_a_lint_if_props_is_not_overridden() async {
+    await assertDiagnostics(
+      '''
+import 'package:equatable/equatable.dart';
+
+class BaseEquatableTestClass extends Equatable {
+  const BaseEquatableTestClass();
+
+  @override
+  List<Object?> get props => [];
+}
+
+class EquatableTestClass extends BaseEquatableTestClass {
+  const EquatableTestClass({this.field});
+
+  final String? field;
+}
+''',
+      [customLint(293, 5, variableName: 'field')],
     );
   }
 }
