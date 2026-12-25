@@ -7,7 +7,7 @@ import 'package:equatable_lint_x/src/utils/parse_array_elements_from_string.dart
 List<String> getEquatablePropsArrayElements(ClassDeclaration node) {
   final equatablePropsGetterArrayElements = getEquatablePropsGetterNode(
     node,
-  )?.childEntities.whereType<ExpressionFunctionBody>().firstOrNull;
+  )?.childEntities.whereType<FunctionBody>().firstOrNull;
 
   final equatablePropsVariableArrayElements = getEquatablePropsFieldNode(node)
       ?.childEntities

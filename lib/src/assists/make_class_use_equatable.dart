@@ -169,7 +169,7 @@ extension _MakeClassUseEquatable on ResolvedCorrectionProducer {
     await builder.addDartFileEdit(file, (fileBuilder) {
       fileBuilder.addInsertion(node.end - 1, (builder) {
         builder.write(
-          '''\n\t@override\n\tList<Object?> get ${EquatableConst.propsFieldName} => [${allClassVariables.join(', ')}];\n''',
+          '''\n  @override\n  List<Object?> get ${EquatableConst.propsFieldName} => [${allClassVariables.join(', ')}];\n''',
         );
       });
     });

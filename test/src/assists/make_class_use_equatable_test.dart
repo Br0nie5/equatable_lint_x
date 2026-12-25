@@ -51,8 +51,8 @@ class Person extends Equatable {
 
   final int age;
 
-\t@override
-\tList<Object?> get props => [name, age];
+  @override
+  List<Object?> get props => [name, age];
 }
 ''');
   }
@@ -70,8 +70,8 @@ import 'dart:convert';
 import 'package:equatable/equatable.dart';
 
 class Person extends Equatable {
-\t@override
-\tList<Object?> get props => [];
+  @override
+  List<Object?> get props => [];
 }
 ''');
   }
@@ -86,8 +86,8 @@ class ${userCursor}Person {}
 import 'package:equatable/equatable.dart';
 
 class Person extends Equatable {
-\t@override
-\tList<Object?> get props => [];
+  @override
+  List<Object?> get props => [];
 }
 ''');
   }
@@ -165,8 +165,8 @@ class Person with Equatable {
 
   final int age;
 
-\t@override
-\tList<Object?> get props => [name, age];
+  @override
+  List<Object?> get props => [name, age];
 }
 ''');
   }
@@ -183,8 +183,8 @@ import 'package:equatable/equatable.dart';
 class Person {}
 
 class Employee extends Person with Equatable {
-\t@override
-\tList<Object?> get props => [];
+  @override
+  List<Object?> get props => [];
 }
 ''');
   }
@@ -201,8 +201,8 @@ import 'package:equatable/equatable.dart';
 mixin Named {}
 
 class Person with Named, Equatable {
-\t@override
-\tList<Object?> get props => [];
+  @override
+  List<Object?> get props => [];
 }
 ''');
   }

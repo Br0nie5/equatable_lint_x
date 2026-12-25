@@ -38,19 +38,20 @@ class CallSuperPropsWhenOverridingEquatableProps
             node
                 .toString()
                 .replaceFirstMapped(
-                  RegExp('(get ${EquatableConst.propsFieldName} => )(.*?);'),
+                  RegExp(
+                    '(get ${EquatableConst.propsFieldName} )(.*)',
+                    dotAll: true,
+                  ),
                   (match) {
-                    final currentPropsArrayString = match[2] ?? '[]';
-                    final newPropsArrayString = currentPropsArrayString
-                        .replaceFirst(
-                          '[',
-                          '[...super.${EquatableConst.propsFieldName}, ',
-                        );
+                    final currentPropsBody = match[2] ?? '';
+                    final newPropsBody = _addSuperPropsToArray(
+                      currentPropsBody,
+                    );
 
-                    return '''get ${EquatableConst.propsFieldName} => $newPropsArrayString;''';
+                    return '''get ${EquatableConst.propsFieldName} $newPropsBody''';
                   },
                 )
-                .replaceAll('@override ', '@override\n\t'),
+                .replaceAll('@override ', '@override\n  '),
           );
         });
       });
@@ -64,19 +65,28 @@ class CallSuperPropsWhenOverridingEquatableProps
                   RegExp('(${EquatableConst.propsFieldName} = )(.*?);'),
                   (match) {
                     final currentPropsArrayString = match[2] ?? '[]';
-                    final newPropsArrayString = currentPropsArrayString
-                        .replaceFirst(
-                          '[',
-                          '[...super.${EquatableConst.propsFieldName}, ',
-                        );
+                    final newPropsArrayString = _addSuperPropsToArray(
+                      currentPropsArrayString,
+                    );
 
                     return '''${EquatableConst.propsFieldName} = $newPropsArrayString;''';
                   },
                 )
-                .replaceAll('@override ', '@override\n\t'),
+                .replaceAll('@override ', '@override\n  '),
           );
         });
       });
     }
   }
+}
+
+/// Adds a call to super.props at the start of the first array of [input].
+String _addSuperPropsToArray(String input) {
+  const superPropsCall = '...super.${EquatableConst.propsFieldName}';
+
+  return input.replaceFirstMapped(RegExp(r'\[(\]?)'), (match) {
+    final isArrayEmpty = match[1] == ']';
+
+    return isArrayEmpty ? '[$superPropsCall]' : '[$superPropsCall, ';
+  });
 }

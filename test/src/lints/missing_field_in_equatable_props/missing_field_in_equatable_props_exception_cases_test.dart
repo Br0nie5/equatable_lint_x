@@ -65,4 +65,21 @@ class NotEquatableTestClass {
 }
 ''');
   }
+
+  Future<void> test_Should_not_show_a_lint_if_props_has_a_block_body() async {
+    await assertNoDiagnostics('''
+import 'package:equatable/equatable.dart';
+
+class EquatableTestClass extends Equatable {
+  const EquatableTestClass({this.field});
+
+  final String? field;
+
+  @override
+  List<Object?> get props {
+    return [field];
+  }
+}
+''');
+  }
 }

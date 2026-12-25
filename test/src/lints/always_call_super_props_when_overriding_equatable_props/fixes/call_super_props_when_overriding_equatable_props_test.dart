@@ -55,7 +55,7 @@ class Employee extends Person {
   final String company;
 
   @override
-\tList<Object?> get props => [...super.props, company];
+  List<Object?> get props => [...super.props, company];
 }
 ''',
     );
@@ -96,7 +96,99 @@ class Employee extends Person {
   final String company;
 
   @override
-\tlate final List<Object?> props = [...super.props, company];
+  late final List<Object?> props = [...super.props, company];
+}
+''',
+    );
+  }
+
+  Future<void> test_Should_call_super_in_a_block_body() async {
+    await assertFix(
+      CallSuperPropsWhenOverridingEquatableProps.new,
+      code:
+          '''
+import 'package:equatable/equatable.dart';
+
+class Person extends Equatable {
+  const Person();
+
+  @override
+  List<Object?> get props => [];
+}
+
+class Employee extends Person {
+  const Employee(this.company);
+
+  final String company;
+
+  $nodeToFixStart@override
+  List<Object?> get props {
+    return [company];
+  }$nodeToFixEnd
+}
+''',
+      fixedCode: '''
+import 'package:equatable/equatable.dart';
+
+class Person extends Equatable {
+  const Person();
+
+  @override
+  List<Object?> get props => [];
+}
+
+class Employee extends Person {
+  const Employee(this.company);
+
+  final String company;
+
+  @override
+  List<Object?> get props {return [...super.props, company];}
+}
+''',
+    );
+  }
+
+  Future<void> test_Should_only_call_super_if_props_is_empty() async {
+    await assertFix(
+      CallSuperPropsWhenOverridingEquatableProps.new,
+      code:
+          '''
+import 'package:equatable/equatable.dart';
+
+class Person extends Equatable {
+  const Person();
+
+  @override
+  List<Object?> get props => [];
+}
+
+class Employee extends Person {
+  const Employee(this.company);
+
+  final String company;
+
+  $nodeToFixStart@override
+  List<Object?> get props => [];$nodeToFixEnd
+}
+''',
+      fixedCode: '''
+import 'package:equatable/equatable.dart';
+
+class Person extends Equatable {
+  const Person();
+
+  @override
+  List<Object?> get props => [];
+}
+
+class Employee extends Person {
+  const Employee(this.company);
+
+  final String company;
+
+  @override
+  List<Object?> get props => [...super.props];
 }
 ''',
     );

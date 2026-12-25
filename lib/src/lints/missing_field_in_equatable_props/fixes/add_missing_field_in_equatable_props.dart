@@ -152,7 +152,7 @@ extension _AddMissingFieldInEquatablePropsFixExtension
             equatablePropsNode
                 .toString()
                 .replaceAll(RegExp(r'\[[\s\S]*?\]'), allVariablesInPropsString)
-                .replaceAll('@override ', '@override\n\t'),
+                .replaceAll('@override ', '@override\n  '),
           );
         });
       });
@@ -171,7 +171,7 @@ extension _AddMissingFieldInEquatablePropsFixExtension
       await builder.addDartFileEdit(file, (fileBuilder) {
         fileBuilder.addInsertion(equatableClassDeclaration.end - 1, (builder) {
           builder.write(
-            '''\n\t@override\n\tList<Object?> get ${EquatableConst.propsFieldName} => $propsValueString;\n''',
+            '''\n  @override\n  List<Object?> get ${EquatableConst.propsFieldName} => $propsValueString;\n''',
           );
         });
       });

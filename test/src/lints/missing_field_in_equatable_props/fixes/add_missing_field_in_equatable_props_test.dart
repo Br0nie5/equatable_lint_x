@@ -50,7 +50,7 @@ class Person extends Equatable {
   final String city;
 
   @override
-\tList<Object?> get props => [name, age];
+  List<Object?> get props => [name, age];
 }
 ''',
     );
@@ -81,7 +81,44 @@ class Person extends Equatable {
   final String name;
 
   @override
-\tlate final List<Object?> props = [name];
+  late final List<Object?> props = [name];
+}
+''',
+    );
+  }
+
+  Future<void> test_Should_keep_the_fields_of_a_block_body() async {
+    await assertFix(
+      AddMissingFieldInEquatablePropsFix.new,
+      code:
+          '''
+import 'package:equatable/equatable.dart';
+
+class Person extends Equatable {
+  const Person(this.name, this.age);
+
+  final String name;
+
+  final int ${nodeToFixStart}age$nodeToFixEnd;
+
+  @override
+  List<Object?> get props {
+    return [name];
+  }
+}
+''',
+      fixedCode: '''
+import 'package:equatable/equatable.dart';
+
+class Person extends Equatable {
+  const Person(this.name, this.age);
+
+  final String name;
+
+  final int age;
+
+  @override
+  List<Object?> get props {return [name, age];}
 }
 ''',
     );
@@ -108,8 +145,8 @@ class Person extends Equatable {
 
   final String name;
 
-\t@override
-\tList<Object?> get props => [name];
+  @override
+  List<Object?> get props => [name];
 }
 ''',
     );
@@ -150,8 +187,8 @@ class Employee extends Person {
 
   final String company;
 
-\t@override
-\tList<Object?> get props => [...super.props, company];
+  @override
+  List<Object?> get props => [...super.props, company];
 }
 ''',
     );
@@ -234,7 +271,7 @@ class Person extends Equatable {
   final String city;
 
   @override
-\tList<Object?> get props => [name, age, city];
+  List<Object?> get props => [name, age, city];
 }
 ''',
     );
