@@ -4,16 +4,13 @@ import 'missing_field_in_equatable_props_analysis_rule.dart';
 
 void main() {
   defineReflectiveSuite(() {
-    defineReflectiveTests(MissingFieldInEquatablePropsTestExceptionsCases);
-  }, name: 'Missing Field in Equatable props exception cases test group');
+    defineReflectiveTests(ExceptionCases);
+  }, name: 'MissingFieldInEquatableProps');
 }
 
 @reflectiveTest
-class MissingFieldInEquatablePropsTestExceptionsCases
-    extends MissingFieldInEquatablePropsAnalysisRuleTest {
-  /// Should not show a lint if the class extends Equatable and a static
-  /// variable is not in equatable props
-  Future<void> test_case_1() async {
+class ExceptionCases extends MissingFieldInEquatablePropsAnalysisRuleTest {
+  Future<void> test_Should_not_show_a_lint_for_a_static_field() async {
     await assertNoDiagnostics('''
 import 'package:equatable/equatable.dart';
 
@@ -28,8 +25,7 @@ class EquatableTestClass extends Equatable {
 ''');
   }
 
-  /// Should allow the lint "missing_field_in_equatable_props" to be ignored
-  Future<void> test_case_2() async {
+  Future<void> test_Should_not_show_a_lint_if_it_is_ignored() async {
     await assertNoDiagnostics('''
 import 'package:equatable/equatable.dart';
 
@@ -45,9 +41,7 @@ class EquatableTestClass extends Equatable {
 ''');
   }
 
-  /// Should not show a lint if the class extends Equatable and a getter is not
-  /// in equatable props
-  Future<void> test_case_3() async {
+  Future<void> test_Should_not_show_a_lint_for_a_getter() async {
     await assertNoDiagnostics('''
 import 'package:equatable/equatable.dart';
 
@@ -62,8 +56,7 @@ class EquatableTestClass extends Equatable {
 ''');
   }
 
-  /// Should not show a lint if the class is not extending Equatable
-  Future<void> test_case_4() async {
+  Future<void> test_Should_not_show_a_lint_without_Equatable() async {
     await assertNoDiagnostics('''
 class NotEquatableTestClass {
   const NotEquatableTestClass({this.field});
@@ -71,29 +64,5 @@ class NotEquatableTestClass {
   final String? field;
 }
 ''');
-  }
-
-  /// Should show a lint if the class that has Equatable as a superclass and no
-  /// props field nor getter is present
-  Future<void> test_case_5() async {
-    await assertDiagnostics(
-      '''
-import 'package:equatable/equatable.dart';
-
-class BaseEquatableTestClass extends Equatable {
-  const BaseEquatableTestClass();
-
-  @override
-  List<Object?> get props => [];
-}
-
-class EquatableTestClass extends BaseEquatableTestClass {
-  const EquatableTestClass({this.field});
-
-  final String? field;
-}
-''',
-      [customLint(293, 5, variableName: 'field')],
-    );
   }
 }

@@ -3,24 +3,15 @@ import 'package:test_reflective_loader/test_reflective_loader.dart';
 import '''always_call_super_props_when_overriding_equatable_props_analysis_rule.dart''';
 
 void main() {
-  defineReflectiveSuite(
-    () {
-      defineReflectiveTests(
-        AlwaysCallSuperPropsWhenOverridingEquatablePropsTestExceptionCases,
-      );
-    },
-    name:
-        'Always call super props when overriding equatable props exception '
-        'cases test group',
-  );
+  defineReflectiveSuite(() {
+    defineReflectiveTests(ExceptionCases);
+  }, name: 'AlwaysCallSuperPropsWhenOverridingEquatableProps');
 }
 
 @reflectiveTest
-class AlwaysCallSuperPropsWhenOverridingEquatablePropsTestExceptionCases
+class ExceptionCases
     extends AlwaysCallSuperPropsWhenOverridingEquatablePropsAnalysisRuleTest {
-  /// Should not show a lint if a class is directly extending Equatable and
-  /// props does not call super.props
-  Future<void> test_case_1() async {
+  Future<void> test_Should_not_show_a_lint_if_class_extends_Equatable() async {
     await assertNoDiagnostics('''
 import 'package:equatable/equatable.dart';
 
@@ -33,9 +24,7 @@ class BaseEquatableTestClass extends Equatable {
 ''');
   }
 
-  /// Should not show a lint if a class is directly with Equatable mixin and
-  /// props does not call super.props
-  Future<void> test_case_2() async {
+  Future<void> test_Should_not_show_a_lint_if_class_mixes_in_Equatable() async {
     await assertNoDiagnostics('''
 import 'package:equatable/equatable.dart';
 

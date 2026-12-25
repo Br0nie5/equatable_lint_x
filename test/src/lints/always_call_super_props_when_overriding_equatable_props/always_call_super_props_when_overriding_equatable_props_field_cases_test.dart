@@ -3,24 +3,15 @@ import 'package:test_reflective_loader/test_reflective_loader.dart';
 import '''always_call_super_props_when_overriding_equatable_props_analysis_rule.dart''';
 
 void main() {
-  defineReflectiveSuite(
-    () {
-      defineReflectiveTests(
-        AlwaysCallSuperPropsWhenOverridingEquatablePropsTestFieldCases,
-      );
-    },
-    name:
-        'Always call super props when overriding equatable props field cases '
-        'test group',
-  );
+  defineReflectiveSuite(() {
+    defineReflectiveTests(PropsFieldCases);
+  }, name: 'AlwaysCallSuperPropsWhenOverridingEquatableProps');
 }
 
 @reflectiveTest
-class AlwaysCallSuperPropsWhenOverridingEquatablePropsTestFieldCases
+class PropsFieldCases
     extends AlwaysCallSuperPropsWhenOverridingEquatablePropsAnalysisRuleTest {
-  /// Should show a lint if a class has Equatable as a superclass but its props
-  /// field doesn't call super.props
-  Future<void> test_case_1() async {
+  Future<void> test_Should_show_a_lint_if_parent_extends_Equatable() async {
     await assertDiagnostics(
       '''
 import 'package:equatable/equatable.dart';
@@ -45,9 +36,7 @@ class EquatableTestClass extends BaseEquatableTestClass {
     );
   }
 
-  /// Should show a lint if a class has a superclass with Equatable mixin but
-  /// its props field doesn't call super.props
-  Future<void> test_case_2() async {
+  Future<void> test_Should_show_a_lint_if_parent_mixes_in_Equatable() async {
     await assertDiagnostics(
       '''
 import 'package:equatable/equatable.dart';
